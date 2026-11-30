@@ -70,11 +70,26 @@ jobs:
           name: apk
           path: app/build/outputs/apk/release/*.apk
 
+      # A push to main whose version.properties has a version without a release yet publishes it.
+      - name: Decide on a release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ inputs.release_tag }}"
+          if [ -z "$tag" ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then tag="$GITHUB_REF_NAME"; fi
+          if [ -z "$tag" ] && [ "$GITHUB_REF" = "refs/heads/main" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            version=$(grep '^versionName=' version.properties | cut -d= -f2)
+            if ! gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then tag="v$version"; fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Publish release
-        if: inputs.release_tag != '' || startsWith(github.ref, 'refs/tags/v')
+        if: steps.release.outputs.tag != ''
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ inputs.release_tag || github.ref_name }}
-          name: Я Интернет ${{ inputs.release_tag || github.ref_name }}
+          tag_name: ${{ steps.release.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Я Интернет ${{ steps.release.outputs.tag }}
           files: app/build/outputs/apk/release/*.apk
           generate_release_notes: true
