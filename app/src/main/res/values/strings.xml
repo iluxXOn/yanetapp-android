@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Я Интернет</string>
+
+    <string name="tab_home">Главная</string>
+    <string name="tab_servers">Серверы</string>
+    <string name="tab_routes">Маршруты</string>
+    <string name="tab_settings">Настройки</string>
+
+    <string name="status_connected">Подключено</string>
+    <string name="status_connecting">Подключение…</string>
+    <string name="status_disconnected">Не подключено</string>
+    <string name="hint_tap_to_connect">Нажмите, чтобы подключиться</string>
+    <string name="power_connect">Подключить</string>
+    <string name="power_disconnect">Отключить</string>
+    <string name="check_connection">Проверить соединение</string>
+    <string name="checking">Проверяем…</string>
+    <string name="check_failed">Нет ответа через VPN</string>
+    <string name="ping_ms">%d мс</string>
+    <string name="ping_failed">нет ответа</string>
+    <string name="speed_down">Загрузка</string>
+    <string name="speed_up">Отдача</string>
+    <string name="speed_mbit">%.1f Мбит/с</string>
+    <string name="speed_kbit">%d Кбит/с</string>
+    <string name="current_server">Текущий сервер</string>
+    <string name="no_server">Сервер не выбран</string>
+    <string name="change">Сменить</string>
+    <string name="support">Поддержка</string>
+
+    <string name="ping">Пинг</string>
+    <string name="pinging">Проверка…</string>
+    <string name="add_subscription">Добавить подписку</string>
+    <string name="add_subscription_short">Добавить</string>
+    <string name="add_subscription_hint">Ссылка от любого VPN-сервиса. Можно добавить несколько.</string>
+    <string name="paste_from_clipboard">Вставить из буфера</string>
+    <string name="paste_from_clipboard_hint">Если ссылка уже скопирована</string>
+    <string name="subscription_link">Ссылка на подписку</string>
+    <string name="add">Добавить</string>
+    <string name="auto_select">Самый быстрый автоматически</string>
+    <string name="auto_select_hint">Перед подключением выбрать сервер с наименьшим пингом</string>
+    <string name="no_subscriptions">Подписок пока нет</string>
+    <string name="no_subscriptions_hint">Добавьте ссылку на подписку вашего VPN</string>
+    <plurals name="servers_count">
+        <item quantity="one">%d сервер</item>
+        <item quantity="few">%d сервера</item>
+        <item quantity="many">%d серверов</item>
+        <item quantity="other">%d сервера</item>
+    </plurals>
+    <string name="until_date">до %s</string>
+    <string name="subscription_actions">Действия с подпиской %s</string>
+    <string name="refresh_servers">Обновить серверы</string>
+    <string name="rename">Переименовать</string>
+    <string name="remove_subscription">Удалить подписку</string>
+    <string name="remove_subscription_q">Удалить подписку?</string>
+    <string name="remove">Удалить</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="close">Закрыть</string>
+    <string name="ok">Хорошо</string>
+
+    <string name="ru_direct">Российские сайты напрямую</string>
+    <string name="ru_direct_hint">Сайты .ru, .рф и .su открываются без VPN: банки, Госуслуги, маркетплейсы</string>
+    <string name="split_tunneling">Какие приложения идут через VPN</string>
+    <string name="mode_all">Все</string>
+    <string name="mode_only">Только</string>
+    <string name="mode_except">Кроме</string>
+    <string name="mode_all_hint">Весь трафик телефона идёт через VPN</string>
+    <string name="mode_only_hint">Через VPN идут только отмеченные приложения</string>
+    <string name="mode_except_hint">Отмеченные приложения работают без VPN</string>
+    <string name="search_apps">Поиск приложения</string>
+
+    <string name="section_connection">Подключение</string>
+    <string name="always_on">Постоянный VPN</string>
+    <string name="always_on_hint">Включить автозапуск и блокировку интернета без VPN в настройках Android</string>
+    <string name="refresh_all">Обновить все подписки</string>
+    <string name="refresh_all_hint">Загрузить свежие списки серверов</string>
+    <string name="section_app">Приложение</string>
+    <string name="check_updates">Проверить обновления</string>
+    <string name="version_line">Версия %1$s · ядро Xray %2$s</string>
+    <string name="up_to_date">У вас последняя версия</string>
+    <string name="update_failed">Не удалось проверить обновления. Попробуйте позже.</string>
+    <string name="update_available">Доступна версия %s</string>
+    <string name="update_default_notes">Исправления и улучшения</string>
+    <string name="download_install">Скачать и установить</string>
+    <string name="later">Позже</string>
+    <string name="downloading">Загрузка обновления…</string>
+
+    <string name="notif_channel">VPN</string>
+    <string name="notif_connecting">Подключение…</string>
+    <string name="notif_connected">Подключено: %s</string>
+
+    <string name="msg_sub_added">Подписка «%1$s» добавлена, серверов: %2$d</string>
+    <string name="msg_subs_updated">Подписки обновлены</string>
+    <string name="msg_ping_disconnect_first">Пинг всех серверов можно проверить, когда VPN выключен</string>
+    <string name="error_some_subs_failed">Не удалось обновить подписок: %d</string>
+    <string name="error_bad_link">Это не похоже на ссылку подписки. Нужна ссылка https://…</string>
+    <string name="error_network">Сервер подписки не отвечает. Проверьте интернет.</string>
+    <string name="error_http">Сервер подписки отказал. Проверьте ссылку и срок подписки.</string>
+    <string name="error_sub_empty">В подписке не нашлось серверов, которые понимает приложение</string>
+    <string name="error_no_server">Сначала добавьте подписку и выберите сервер</string>
+    <string name="error_vpn_permission">Без разрешения Android на VPN подключиться не получится</string>
+    <string name="error_start_failed">Не удалось подключиться</string>
+</resources>

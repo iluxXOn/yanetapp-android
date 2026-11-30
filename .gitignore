@@ -1,0 +1,12 @@
+.gradle/
+build/
+/app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+# Downloaded by scripts/fetch-libxray.sh
+/app/libs/
+*.apk
+*.jks
+*.keystore
