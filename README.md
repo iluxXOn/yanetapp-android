@@ -1,5 +1,14 @@
 # Я Интернет — Android
 
+## ⬇️ Скачать
+
+**[Скачать APK для телефона](https://github.com/iluxXOn/yanetapp-android/releases/latest/download/YaInternet_arm64-v8a.apk)** — подходит почти всем современным Android-телефонам.
+
+Если не устанавливается: [универсальный APK](https://github.com/iluxXOn/yanetapp-android/releases/latest/download/YaInternet_universal.apk) (больше по размеру, работает везде).
+Все версии: [Releases](https://github.com/iluxXOn/yanetapp-android/releases).
+
+---
+
 VPN-клиент на ядре [Xray-core](https://github.com/XTLS/Xray-core). Ядро подключено через официальную
 библиотеку [XTLS/libXray](https://github.com/XTLS/libXray), туннель — встроенный TUN Xray поверх VpnService.
 

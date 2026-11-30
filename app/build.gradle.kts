@@ -95,7 +95,7 @@ android {
             .map { it as com.android.build.gradle.internal.api.ApkVariantOutputImpl }
             .forEach { output ->
                 val abi = output.getFilter("ABI") ?: "universal"
-                output.outputFileName = "YaInternet_${variant.versionName}_$abi.apk"
+                output.outputFileName = "YaInternet_$abi.apk"
                 abiCodes[abi]?.let { output.versionCodeOverride = variant.versionCode * 10 + it }
             }
     }
