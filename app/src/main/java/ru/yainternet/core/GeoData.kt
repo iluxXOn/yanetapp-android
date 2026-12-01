@@ -28,6 +28,11 @@ object GeoData {
 
     fun dir(context: Context) = File(context.filesDir, "geo")
 
+    /** Deletes the databases; the next connection that needs them downloads them again. */
+    fun clear(context: Context) {
+        dir(context).deleteRecursively()
+    }
+
     /** Makes sure both files are there; returns false only if one is missing and could not be fetched. */
     suspend fun ensure(context: Context): Boolean = withContext(Dispatchers.IO) {
         val dir = dir(context).apply { mkdirs() }

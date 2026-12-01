@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.yainternet.R
 import ru.yainternet.core.ConnectionChecker
+import ru.yainternet.core.GeoData
 import ru.yainternet.core.XrayCore
 import ru.yainternet.data.AppSettings
 import ru.yainternet.data.Store
@@ -219,6 +220,56 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun updateSettings(transform: (AppSettings) -> AppSettings) {
         Store.update { it.copy(settings = transform(it.settings)) }
         if (VpnState.status.value is VpnState.Status.Connected) YaVpnService.start(getApplication())
+    }
+
+    // --- resets (subscriptions are always kept) ------------------------------------------------
+
+    /** Restarts Xray and the tunnel with the same server and settings. */
+    fun reconnect() {
+        if (VpnState.status.value is VpnState.Status.Connected) {
+            YaVpnService.start(getApplication())
+            say(str(R.string.msg_reconnecting))
+        } else {
+            say(str(R.string.msg_vpn_off))
+        }
+    }
+
+    /**
+     * Stops the VPN and the core, clears a stuck connection state, the downloaded geo databases and
+     * the ping results.
+     */
+    fun resetTunnel(announce: Boolean = true) {
+        val app = getApplication<Application>()
+        YaVpnService.stop(app)
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            XrayCore.stop()
+            runCatching { XrayCore.resetDns() }
+            VpnState.set(VpnState.Status.Disconnected)
+            GeoData.clear(app)
+            Store.update { s ->
+                s.copy(subscriptions = s.subscriptions.map { sub -> sub.copy(servers = sub.servers.map { it.copy(delayMs = null) }) })
+            }
+            if (announce) say(str(R.string.msg_tunnel_reset))
+        }
+    }
+
+    /** Routing, app list, auto-select and "Russian sites directly" back to their defaults. */
+    fun resetSettings(announce: Boolean = true) {
+        Store.update { it.copy(settings = AppSettings()) }
+        if (VpnState.status.value is VpnState.Status.Connected) YaVpnService.start(getApplication())
+        if (announce) say(str(R.string.msg_settings_reset))
+    }
+
+    /** Both resets, then the servers are downloaded again from the saved subscription links. */
+    fun resetAllKeepSubscriptions() {
+        resetTunnel(announce = false)
+        resetSettings(announce = false)
+        viewModelScope.launch {
+            _extras.update { it.copy(refreshing = true) }
+            val failed = repo.refreshAll()
+            _extras.update { it.copy(refreshing = false) }
+            say(if (failed == 0) str(R.string.msg_all_reset) else str(R.string.error_some_subs_failed, failed))
+        }
     }
 
     // --- updates --------------------------------------------------------------------------------

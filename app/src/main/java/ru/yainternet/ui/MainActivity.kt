@@ -178,6 +178,10 @@ private fun AppContent(vm: MainViewModel, onToggle: () -> Unit) {
                 onDownload = vm::downloadUpdate,
                 onDismissUpdate = vm::dismissUpdate,
                 onRefreshAll = vm::refreshAll,
+                onReconnect = vm::reconnect,
+                onResetTunnel = { vm.resetTunnel() },
+                onResetSettings = { vm.resetSettings() },
+                onResetAll = vm::resetAllKeepSubscriptions,
                 modifier = content,
             )
         }

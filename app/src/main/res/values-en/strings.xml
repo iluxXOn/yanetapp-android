@@ -99,4 +99,23 @@
     <string name="error_geo_download">Could not download the routing databases (geoip/geosite). Check your internet and try again.</string>
     <string name="auto_server">auto</string>
     <string name="protocol_balancer">AUTO</string>
+    <string name="section_trouble">If something does not work</string>
+    <string name="reconnect">Reconnect</string>
+    <string name="reconnect_hint">Restart the core and the tunnel with the same server</string>
+    <string name="reset_tunnel">Reset tunnel</string>
+    <string name="reset_tunnel_hint">Stop the VPN and the core, delete downloaded routing databases and ping results</string>
+    <string name="reset_tunnel_q">Reset the tunnel?</string>
+    <string name="reset_settings">Reset settings</string>
+    <string name="reset_settings_hint">Routing, apps and auto-select as after install</string>
+    <string name="reset_settings_q">Reset settings?</string>
+    <string name="reset_all">Reset everything but subscriptions</string>
+    <string name="reset_all_hint">Tunnel and settings are reset, servers are downloaded again from your links</string>
+    <string name="reset_all_q">Reset everything but subscriptions?</string>
+    <string name="reset_keeps_subscriptions">Subscriptions and the selected server stay. The VPN is turned off if needed.</string>
+    <string name="reset">Reset</string>
+    <string name="msg_reconnecting">Reconnecting…</string>
+    <string name="msg_vpn_off">The VPN is off — just tap the connect button</string>
+    <string name="msg_tunnel_reset">Tunnel reset. You can connect again.</string>
+    <string name="msg_settings_reset">Settings reset</string>
+    <string name="msg_all_reset">Everything reset, subscriptions updated</string>
 </resources>

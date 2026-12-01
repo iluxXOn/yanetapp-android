@@ -103,4 +103,23 @@
     <string name="error_geo_download">Не удалось скачать базы маршрутизации (geoip/geosite). Проверьте интернет и попробуйте снова.</string>
     <string name="auto_server">автовыбор</string>
     <string name="protocol_balancer">АВТОВЫБОР</string>
+    <string name="section_trouble">Если что-то не работает</string>
+    <string name="reconnect">Переподключить</string>
+    <string name="reconnect_hint">Перезапустить ядро и туннель с тем же сервером</string>
+    <string name="reset_tunnel">Сбросить туннель</string>
+    <string name="reset_tunnel_hint">Остановить VPN и ядро, удалить скачанные базы маршрутизации и результаты пинга</string>
+    <string name="reset_tunnel_q">Сбросить туннель?</string>
+    <string name="reset_settings">Сбросить настройки</string>
+    <string name="reset_settings_hint">Маршруты, приложения и автовыбор — как после установки</string>
+    <string name="reset_settings_q">Сбросить настройки?</string>
+    <string name="reset_all">Сбросить всё, кроме подписок</string>
+    <string name="reset_all_hint">Туннель и настройки сбрасываются, серверы загружаются заново по вашим ссылкам</string>
+    <string name="reset_all_q">Сбросить всё, кроме подписок?</string>
+    <string name="reset_keeps_subscriptions">Подписки и выбранный сервер останутся. VPN будет отключён, если нужно.</string>
+    <string name="reset">Сбросить</string>
+    <string name="msg_reconnecting">Переподключаемся…</string>
+    <string name="msg_vpn_off">VPN выключен — просто нажмите кнопку подключения</string>
+    <string name="msg_tunnel_reset">Туннель сброшен. Можно подключаться заново.</string>
+    <string name="msg_settings_reset">Настройки сброшены</string>
+    <string name="msg_all_reset">Всё сброшено, подписки обновлены</string>
 </resources>

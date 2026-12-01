@@ -13,6 +13,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -21,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import ru.yainternet.BuildConfig
 import ru.yainternet.R
 import ru.yainternet.ui.theme.Lime
+import ru.yainternet.ui.theme.Orange
 import ru.yainternet.ui.theme.TextMuted
 
 @Composable
@@ -31,9 +36,14 @@ fun SettingsScreen(
     onDownload: (ru.yainternet.update.UpdateChecker.Release) -> Unit,
     onDismissUpdate: () -> Unit,
     onRefreshAll: () -> Unit,
+    onReconnect: () -> Unit,
+    onResetTunnel: () -> Unit,
+    onResetSettings: () -> Unit,
+    onResetAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    var confirm by remember { mutableStateOf<ResetKind?>(null) }
     Column(
         modifier
             .fillMaxSize()
@@ -52,6 +62,23 @@ fun SettingsScreen(
             NavRow(R.drawable.ic_ya_refresh, stringResource(R.string.refresh_all), stringResource(R.string.refresh_all_hint), onRefreshAll)
         }
 
+        SectionLabel(stringResource(R.string.section_trouble))
+        BrandCard {
+            NavRow(R.drawable.ic_ya_refresh, stringResource(R.string.reconnect), stringResource(R.string.reconnect_hint), onReconnect)
+            CardDivider()
+            NavRow(R.drawable.ic_ya_power, stringResource(R.string.reset_tunnel), stringResource(R.string.reset_tunnel_hint)) {
+                confirm = ResetKind.Tunnel
+            }
+            CardDivider()
+            NavRow(R.drawable.ic_ya_nav_settings, stringResource(R.string.reset_settings), stringResource(R.string.reset_settings_hint)) {
+                confirm = ResetKind.Settings
+            }
+            CardDivider()
+            NavRow(R.drawable.ic_ya_trash, stringResource(R.string.reset_all), stringResource(R.string.reset_all_hint)) {
+                confirm = ResetKind.All
+            }
+        }
+
         SectionLabel(stringResource(R.string.section_app))
         BrandCard {
             NavRow(
@@ -61,6 +88,25 @@ fun SettingsScreen(
                 onCheckUpdate,
             )
         }
+    }
+
+    confirm?.let { kind ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(stringResource(kind.title)) },
+            text = { Text(stringResource(R.string.reset_keeps_subscriptions), color = TextMuted, fontSize = 14.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    when (kind) {
+                        ResetKind.Tunnel -> onResetTunnel()
+                        ResetKind.Settings -> onResetSettings()
+                        ResetKind.All -> onResetAll()
+                    }
+                    confirm = null
+                }) { Text(stringResource(R.string.reset), color = Orange) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 
     when (val update = extras.updateState) {
@@ -82,6 +128,12 @@ fun SettingsScreen(
             confirmButton = {},
         )
     }
+}
+
+private enum class ResetKind(val title: Int) {
+    Tunnel(R.string.reset_tunnel_q),
+    Settings(R.string.reset_settings_q),
+    All(R.string.reset_all_q),
 }
 
 @Composable
