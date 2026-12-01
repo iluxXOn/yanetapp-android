@@ -96,4 +96,7 @@
     <string name="error_no_server">Add a subscription and pick a server first</string>
     <string name="error_vpn_permission">The app cannot connect without Android\'s VPN permission</string>
     <string name="error_start_failed">Could not connect</string>
+    <string name="error_geo_download">Could not download the routing databases (geoip/geosite). Check your internet and try again.</string>
+    <string name="auto_server">auto</string>
+    <string name="protocol_balancer">AUTO</string>
 </resources>

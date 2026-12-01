@@ -1,6 +1,11 @@
 package ru.yainternet.data
 
-/** One server from a subscription. [outbounds] is a JSON array; its first element is the proxy itself. */
+/**
+ * One server from a subscription. [outbounds] is a JSON array; for a share link its first element is
+ * the proxy itself. A server that came as a full Xray config (Remnawave templates: balancers, routing
+ * rules, observatory) keeps that config in [config] and runs it whole; [outbounds] then holds all its
+ * outbounds and [pingTag] names the one the ping test measures.
+ */
 data class Server(
     val id: String,
     val name: String,
@@ -8,7 +13,15 @@ data class Server(
     val outbounds: String,
     /** Last measured delay in ms: null = not tested, -1 = failed. */
     val delayMs: Int? = null,
-)
+    val config: String? = null,
+    val pingTag: String? = null,
+) {
+    val isBalancer: Boolean get() = protocol == PROTOCOL_BALANCER
+
+    companion object {
+        const val PROTOCOL_BALANCER = "balancer"
+    }
+}
 
 /** A subscription and what its panel told us about it in the response headers. */
 data class Subscription(

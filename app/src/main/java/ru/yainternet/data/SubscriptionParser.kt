@@ -28,12 +28,18 @@ class SubscriptionParser(private val convertLinks: (String) -> JsonArray) {
             val outbound = element.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
             val name = outbound.stringOrNull("tag").orEmpty()
             val proxy = outbound.deepCopy().apply { addProperty("tag", PROXY_TAG) }
-            Draft(name, proxy.stringOrNull("protocol").orEmpty(), JsonArray().apply { add(proxy) })
+            Draft(name, proxy.stringOrNull("protocol").orEmpty(), JsonArray().apply { add(proxy) }, null, PROXY_TAG)
         }
         return withIds(subscriptionId, servers)
     }
 
-    private data class Draft(val name: String, val protocol: String, val outbounds: JsonArray)
+    private data class Draft(
+        val name: String,
+        val protocol: String,
+        val outbounds: JsonArray,
+        val config: JsonObject?,
+        val pingTag: String?,
+    )
 
     /** Full Xray configs: an array of them, or one object. Null when the text is not such JSON. */
     private fun parseXrayJson(text: String): List<Draft>? {
@@ -52,42 +58,48 @@ class SubscriptionParser(private val convertLinks: (String) -> JsonArray) {
         return drafts.takeIf { configs.any { it.has("outbounds") } }
     }
 
+    /**
+     * A full Xray config is kept whole, so its balancers ("auto" servers), routing rules (direct
+     * hosts, blocking) and observatory keep working; only the inbounds are replaced at connect time.
+     */
     private fun draftFromConfig(config: JsonObject, index: Int): Draft? {
         val outbounds = config.getAsJsonArray("outbounds") ?: return null
         val all = outbounds.filter { it.isJsonObject }.map { it.asJsonObject }
-        val proxy = all.firstOrNull { it.stringOrNull("tag") == PROXY_TAG }
-            ?: all.firstOrNull { it.stringOrNull("protocol") !in SERVICE_PROTOCOLS }
-            ?: return null
-        val chain = JsonArray()
-        val renamed = proxy.deepCopy().apply { addProperty("tag", PROXY_TAG) }
-        chain.add(renamed)
-        // Keep outbounds the proxy dials through (sockopt.dialerProxy chains).
-        val byTag = all.associateBy { it.stringOrNull("tag") }
-        var next = dialerProxyOf(proxy)
-        val seen = mutableSetOf<String>()
-        while (next != null && seen.add(next)) {
-            val hop = byTag[next] ?: break
-            chain.add(hop.deepCopy())
-            next = dialerProxyOf(hop)
-        }
-        val name = config.stringOrNull("remarks") ?: proxy.stringOrNull("tag")?.takeIf { it != PROXY_TAG }
+        val proxies = all.filter { it.stringOrNull("protocol") !in SERVICE_PROTOCOLS }
+        if (proxies.isEmpty()) return null
+        val selectors = config.getAsJsonObject("routing")?.getAsJsonArray("balancers")
+            ?.filter { it.isJsonObject }
+            ?.flatMap { b -> b.asJsonObject.getAsJsonArray("selector")?.mapNotNull { it.asStringOrNull() }.orEmpty() }
+            .orEmpty()
+        val isBalancer = selectors.isNotEmpty()
+        val pingTarget = if (isBalancer) {
+            proxies.firstOrNull { p -> val tag = p.stringOrNull("tag").orEmpty(); selectors.any { tag.startsWith(it) } }
+        } else {
+            null
+        } ?: proxies.firstOrNull { it.stringOrNull("tag") == PROXY_TAG } ?: proxies.first()
+        val name = config.stringOrNull("remarks") ?: pingTarget.stringOrNull("tag")?.takeIf { it != PROXY_TAG }
             ?: "Server ${index + 1}"
-        return Draft(name, proxy.stringOrNull("protocol").orEmpty(), chain)
+        return Draft(
+            name = name,
+            protocol = if (isBalancer) Server.PROTOCOL_BALANCER else pingTarget.stringOrNull("protocol").orEmpty(),
+            outbounds = outbounds.deepCopy(),
+            config = config.deepCopy(),
+            pingTag = pingTarget.stringOrNull("tag"),
+        )
     }
-
-    private fun dialerProxyOf(outbound: JsonObject): String? =
-        outbound.getAsJsonObject("streamSettings")?.getAsJsonObject("sockopt")?.stringOrNull("dialerProxy")
 
     private fun withIds(subscriptionId: String, drafts: List<Draft>): List<Server> {
         val used = mutableMapOf<String, Int>()
         return drafts.map { draft ->
-            val base = stableId(subscriptionId, draft.name, draft.outbounds.toString())
+            val base = stableId(subscriptionId, draft.name, (draft.config ?: draft.outbounds).toString())
             val count = used.merge(base, 1, Int::plus)!!
             Server(
                 id = if (count == 1) base else "$base-$count",
                 name = draft.name.ifBlank { draft.protocol },
                 protocol = draft.protocol,
                 outbounds = draft.outbounds.toString(),
+                config = draft.config?.toString(),
+                pingTag = draft.pingTag,
             )
         }
     }
@@ -118,6 +130,9 @@ class SubscriptionParser(private val convertLinks: (String) -> JsonArray) {
                 null
             }
         }
+
+        private fun JsonElement.asStringOrNull(): String? =
+            if (isJsonPrimitive) asString.takeIf { it.isNotBlank() } else null
 
         private fun JsonObject.stringOrNull(key: String): String? {
             val value: JsonElement = get(key) ?: return null

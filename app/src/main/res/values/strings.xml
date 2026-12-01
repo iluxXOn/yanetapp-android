@@ -100,4 +100,7 @@
     <string name="error_no_server">Сначала добавьте подписку и выберите сервер</string>
     <string name="error_vpn_permission">Без разрешения Android на VPN подключиться не получится</string>
     <string name="error_start_failed">Не удалось подключиться</string>
+    <string name="error_geo_download">Не удалось скачать базы маршрутизации (geoip/geosite). Проверьте интернет и попробуйте снова.</string>
+    <string name="auto_server">автовыбор</string>
+    <string name="protocol_balancer">АВТОВЫБОР</string>
 </resources>

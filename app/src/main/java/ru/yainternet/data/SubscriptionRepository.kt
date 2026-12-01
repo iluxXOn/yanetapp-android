@@ -144,7 +144,7 @@ class SubscriptionRepository(private val context: Context) {
         val results = mutableMapOf<String, Int>()
         servers.chunked(XrayCore.PING_BATCH_LIMIT).forEach { chunk ->
             val delays = try {
-                XrayCore.pingBatch(chunk.map { XrayConfigBuilder.pingConfig(it.outbounds) })
+                XrayCore.pingBatch(chunk.map { XrayConfigBuilder.pingConfig(it.outbounds) to (it.pingTag ?: "proxy") })
             } catch (_: Exception) {
                 chunk.map { -1 }
             }

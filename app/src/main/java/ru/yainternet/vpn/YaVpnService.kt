@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import ru.yainternet.R
+import ru.yainternet.core.GeoData
 import ru.yainternet.core.XrayConfigBuilder
 import ru.yainternet.core.XrayCore
 import ru.yainternet.data.PerAppMode
@@ -66,7 +67,7 @@ class YaVpnService : VpnService() {
         super.onDestroy()
     }
 
-    private fun startVpn() {
+    private suspend fun startVpn() {
         val state = Store.state.value
         val (_, server) = state.currentServer() ?: run {
             fail(getString(R.string.error_no_server))
@@ -74,6 +75,14 @@ class YaVpnService : VpnService() {
         }
         VpnState.set(VpnState.Status.Connecting)
         try {
+            // Routing by geoip/geosite needs the databases; without them Russian sites go direct by domain only.
+            val geoDir = if (XrayConfigBuilder.needsGeoData(server, state.settings) && GeoData.ensure(this)) {
+                GeoData.dir(this).path
+            } else {
+                null
+            }
+            val configNeedsGeo = server.config?.let { it.contains("geoip:") || it.contains("geosite:") } == true
+            if (configNeedsGeo && geoDir == null) throw IllegalStateException(getString(R.string.error_geo_download))
             if (tun != null) {
                 XrayCore.stop()
                 closeTun()
@@ -82,7 +91,7 @@ class YaVpnService : VpnService() {
             val pfd = buildTun(state.settings.perAppMode, state.settings.perAppPackages)
                 ?: throw IllegalStateException(getString(R.string.error_vpn_permission))
             tun = pfd
-            XrayCore.run(XrayConfigBuilder.build(server.outbounds, state.settings, pfd.fd))
+            XrayCore.run(XrayConfigBuilder.build(server, state.settings, pfd.fd, geoDir))
             if (state.selectedServerId != server.id) Store.update { it.copy(selectedServerId = server.id) }
             VpnState.set(VpnState.Status.Connected(System.currentTimeMillis(), server.id))
             startInForeground(getString(R.string.notif_connected, server.name))

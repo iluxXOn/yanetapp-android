@@ -44,22 +44,35 @@ class SubscriptionParserTest {
         val servers = parser.parse("sub1", body)
         assertEquals(listOf("🇪🇪 Эстония", "🇳🇱 Нидерланды"), servers.map { it.name })
         assertEquals(listOf("vless", "trojan"), servers.map { it.protocol })
-        val first = JsonParser.parseString(servers[0].outbounds).asJsonArray
-        assertEquals(1, first.size(), "direct/block outbounds are not part of the server")
-        assertEquals("proxy", first[0].asJsonObject.get("tag").asString)
+        assertEquals("proxy", servers[0].pingTag)
+        assertTrue(servers.all { it.config != null }, "panel configs are kept whole")
     }
 
     @Test
-    fun keepsTheDialerProxyChain() {
+    fun keepsBalancerConfigsWholeAndPingsAMemberOfTheBalancer() {
         val body = """
-            {"remarks": "Chain", "outbounds": [
-              {"tag": "proxy", "protocol": "vless", "streamSettings": {"sockopt": {"dialerProxy": "hop"}}},
-              {"tag": "hop", "protocol": "shadowsocks"},
-              {"tag": "direct", "protocol": "freedom"}
-            ]}
+            [{"remarks": "АВТО РЕЖИМ", "outbounds": [
+                {"tag": "direct", "protocol": "freedom"},
+                {"tag": "node-ee", "protocol": "vless"},
+                {"tag": "node-nl", "protocol": "vless"}
+              ],
+              "observatory": {"subjectSelector": ["node-"]},
+              "routing": {
+                "balancers": [{"tag": "auto", "selector": ["node-"], "strategy": {"type": "leastPing"}}],
+                "rules": [
+                  {"domain": ["domain:example.ru"], "outboundTag": "direct"},
+                  {"network": "tcp,udp", "balancerTag": "auto"}
+                ]
+              }
+            }]
         """.trimIndent()
-        val outbounds = JsonParser.parseString(parser.parse("s", body).single().outbounds).asJsonArray
-        assertEquals(listOf("proxy", "hop"), outbounds.map { it.asJsonObject.get("tag").asString })
+        val server = parser.parse("sub", body).single()
+        assertEquals("АВТО РЕЖИМ", server.name)
+        assertTrue(server.isBalancer)
+        assertEquals("node-ee", server.pingTag)
+        val config = JsonParser.parseString(server.config).asJsonObject
+        assertEquals(2, config.getAsJsonObject("routing").getAsJsonArray("rules").size())
+        assertTrue(config.has("observatory"))
     }
 
     @Test

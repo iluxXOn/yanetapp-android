@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -80,26 +83,35 @@ fun HomeScreen(
     val connecting = status is VpnState.Status.Connecting
     val uriHandler = LocalUriHandler.current
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            BrandLogo(Modifier.weight(1f))
-            val support = current?.first?.info?.supportUrl
-            if (support != null) {
-                RoundIconButton(R.drawable.ic_ya_support, stringResource(R.string.support)) {
-                    runCatching { uriHandler.openUri(support) }
+    // Scrolls on short screens instead of squeezing the button area; on tall ones the space is spread out.
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val minHeight = maxHeight
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = minHeight)
+                .padding(horizontal = 20.dp)
+                .padding(top = 12.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                BrandLogo(Modifier.weight(1f))
+                val support = current?.first?.info?.supportUrl
+                if (support != null) {
+                    RoundIconButton(R.drawable.ic_ya_support, stringResource(R.string.support)) {
+                        runCatching { uriHandler.openUri(support) }
+                    }
                 }
             }
-        }
 
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 PowerButton(connected = connected, connecting = connecting, onClick = onToggle)
+                Spacer(Modifier.height(4.dp))
                 Text(
                     stringResource(
                         when {
@@ -141,16 +153,18 @@ fun HomeScreen(
                     )
                 }
             }
+
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (connected) SpeedRow(extras.downBps, extras.upBps)
+                ServerCard(
+                    name = current?.second?.name,
+                    group = current?.first?.title,
+                    delayMs = current?.second?.delayMs,
+                    auto = current?.second?.isBalancer == true,
+                    onOpenServers = onOpenServers,
+                )
+            }
         }
-
-        if (connected) SpeedRow(extras.downBps, extras.upBps)
-
-        ServerCard(
-            name = current?.second?.name,
-            group = current?.first?.title,
-            delayMs = current?.second?.delayMs,
-            onOpenServers = onOpenServers,
-        )
     }
 }
 
@@ -182,7 +196,7 @@ private fun PowerButton(connected: Boolean, connecting: Boolean, onClick: () -> 
 
     Box(
         Modifier
-            .size(212.dp)
+            .size(200.dp)
             .border(1.dp, Lime.copy(alpha = 0.10f), CircleShape)
             .background(Lime.copy(alpha = 0.03f), CircleShape),
         contentAlignment = Alignment.Center,
@@ -198,7 +212,7 @@ private fun PowerButton(connected: Boolean, connecting: Boolean, onClick: () -> 
         }
         if (connecting) {
             CircularProgressIndicator(
-                modifier = Modifier.size(188.dp),
+                modifier = Modifier.size(178.dp),
                 color = Lime,
                 trackColor = Lime.copy(alpha = 0.12f),
                 strokeWidth = 3.dp,
@@ -210,7 +224,7 @@ private fun PowerButton(connected: Boolean, connecting: Boolean, onClick: () -> 
             color = Color.Transparent,
             border = BorderStroke(2.dp, if (connected) Color(0xFFD4FF7A) else Lime.copy(alpha = 0.4f)),
             modifier = Modifier
-                .size(164.dp)
+                .size(154.dp)
                 .shadow(
                     if (connected) 28.dp else 10.dp, CircleShape,
                     ambientColor = if (connected) Lime else Color.Black,
@@ -270,44 +284,57 @@ private fun formatSpeed(bytesPerSec: Long): String {
 }
 
 @Composable
-private fun ServerCard(name: String?, group: String?, delayMs: Int?, onOpenServers: () -> Unit) {
-    BrandCard {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.current_server), color = TextMuted, fontSize = 14.sp)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(
-                    Modifier
-                        .size(52.dp)
-                        .background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(16.dp))
-                        .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(R.drawable.ic_ya_globe_pin), null, tint = Lime, modifier = Modifier.size(26.dp))
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        name ?: stringResource(R.string.no_server),
-                        color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    val sub = listOfNotNull(
-                        group,
-                        delayMs?.takeIf { it >= 0 }?.let { stringResource(R.string.ping_ms, it) },
-                    ).joinToString(" · ")
-                    if (sub.isNotEmpty()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(sub, color = TextMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (delayMs != null && delayMs >= 0) {
-                                Spacer(Modifier.width(6.dp))
-                                Box(Modifier.size(7.dp).background(pingColor(delayMs), CircleShape))
-                            }
-                        }
+private fun ServerCard(name: String?, group: String?, delayMs: Int?, auto: Boolean, onOpenServers: () -> Unit) {
+    Surface(
+        onClick = onOpenServers,
+        shape = RoundedCornerShape(24.dp),
+        color = Card,
+        border = BorderStroke(1.dp, CardBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .background(Lime.copy(alpha = 0.10f), RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(if (auto) R.drawable.ic_ya_bolt else R.drawable.ic_ya_globe_pin),
+                    null, tint = Lime, modifier = Modifier.size(24.dp),
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(stringResource(R.string.current_server), color = TextMuted, fontSize = 12.sp)
+                Text(
+                    name ?: stringResource(R.string.no_server),
+                    color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 21.sp,
+                )
+                val details = listOfNotNull(
+                    group,
+                    if (auto) stringResource(R.string.auto_server) else null,
+                ).joinToString(" · ")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (delayMs != null && delayMs >= 0) {
+                        Box(Modifier.size(7.dp).background(pingColor(delayMs), CircleShape))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.ping_ms, delayMs), color = TextMuted, fontSize = 13.sp)
+                        if (details.isNotEmpty()) Text(" · ", color = TextMuted, fontSize = 13.sp)
+                    }
+                    if (details.isNotEmpty()) {
+                        Text(details, color = TextMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                PillButton(
-                    text = stringResource(if (name == null) R.string.add_subscription_short else R.string.change),
-                    onClick = onOpenServers,
-                )
+            }
+            if (name == null) {
+                PillButton(stringResource(R.string.add_subscription_short), onClick = onOpenServers)
+            } else {
+                Icon(painterResource(R.drawable.ic_ya_chevron_right), stringResource(R.string.change), tint = TextMuted, modifier = Modifier.size(20.dp))
             }
         }
     }

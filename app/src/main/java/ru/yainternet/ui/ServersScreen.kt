@@ -219,7 +219,10 @@ private fun ServerRow(server: Server, selected: Boolean, onClick: () -> Unit) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(server.name, color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(server.protocol.uppercase(), color = TextMuted, fontSize = 12.5.sp)
+                Text(
+                    if (server.isBalancer) stringResource(R.string.protocol_balancer) else server.protocol.uppercase(),
+                    color = if (server.isBalancer) Lime else TextMuted, fontSize = 12.5.sp,
+                )
             }
             server.delayMs?.let { delay ->
                 Text(

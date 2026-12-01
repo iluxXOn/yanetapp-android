@@ -30,11 +30,19 @@ object XrayCore {
         return data?.asJsonObject?.getAsJsonArray("outbounds") ?: JsonArray()
     }
 
-    /** Delay in ms for each config (one outbound list each), -1 when the server did not answer. */
-    fun pingBatch(configs: List<String>, url: String = PING_URL, timeoutSec: Int = 6): List<Int> {
+    /**
+     * Delay in ms for each config (its outbounds, plus the tag of the outbound to measure),
+     * -1 when the server did not answer.
+     */
+    fun pingBatch(configs: List<Pair<String, String?>>, url: String = PING_URL, timeoutSec: Int = 6): List<Int> {
         val payload = JsonObject().apply {
             add("configs", JsonArray().apply {
-                configs.forEach { cfg -> add(JsonObject().apply { addProperty("xrayJson", cfg) }) }
+                configs.forEach { (cfg, tag) ->
+                    add(JsonObject().apply {
+                        addProperty("xrayJson", cfg)
+                        if (tag != null) addProperty("outboundTag", tag)
+                    })
+                }
             })
             addProperty("timeout", timeoutSec)
             addProperty("url", url)
